@@ -1,0 +1,214 @@
+version: '3.8'
+
+services:
+
+  # -------------------
+  # MySQL Databases
+  # -------------------
+
+  mysql-auth:
+    image: mysql:8.0
+    container_name: mysql-auth
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: optiroute_auth_db
+    ports:
+      - "33061:3306"
+    networks:
+      - optiroute-net
+
+  mysql-user:
+    image: mysql:8.0
+    container_name: mysql-user
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: optiroute_user_db
+    ports:
+      - "33062:3306"
+    networks:
+      - optiroute-net
+
+  mysql-route:
+    image: mysql:8.0
+    container_name: mysql-route
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: optiroute_route_db
+    ports:
+      - "33063:3306"
+    networks:
+      - optiroute-net
+
+  mysql-vehicle:
+    image: mysql:8.0
+    container_name: mysql-vehicle
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: optiroute_vehicle_db
+    ports:
+      - "33064:3306"
+    networks:
+      - optiroute-net
+
+  mysql-order:
+    image: mysql:8.0
+    container_name: mysql-order
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: optiroute_order_db
+    ports:
+      - "33065:3306"
+    networks:
+      - optiroute-net
+
+  # -------------------
+  # Discovery Server
+  # -------------------
+
+  discovery-server:
+    build: ./discovery-server
+    container_name: discovery-server
+    restart: always
+    ports:
+      - "8761:8761"
+    networks:
+      - optiroute-net
+
+  # -------------------
+  # API Gateway
+  # -------------------
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: api-gateway
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      - discovery-server
+    networks:
+      - optiroute-net
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+
+  # -------------------
+  # Microservices
+  # -------------------
+
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    restart: always
+    ports:
+      - "8081:8081"
+    depends_on:
+      - discovery-server
+      - mysql-auth
+    networks:
+      - optiroute-net
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-auth:3306/optiroute_auth_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=rootpassword
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+
+  user-service:
+    build: ./user-service
+    container_name: user-service
+    restart: always
+    ports:
+      - "8082:8082"
+    depends_on:
+      - discovery-server
+      - mysql-user
+    networks:
+      - optiroute-net
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-user:3306/optiroute_user_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=rootpassword
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+
+  route-service:
+    build: ./route-service
+    container_name: route-service
+    restart: always
+    ports:
+      - "8083:8083"
+    depends_on:
+      - discovery-server
+      - mysql-route
+    networks:
+      - optiroute-net
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-route:3306/optiroute_route_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=rootpassword
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+
+  vehicle-service:
+    build: ./vehicle-service
+    container_name: vehicle-service
+    restart: always
+    ports:
+      - "8084:8084"
+    depends_on:
+      - discovery-server
+      - mysql-vehicle
+    networks:
+      - optiroute-net
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-vehicle:3306/optiroute_vehicle_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=rootpassword
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    restart: always
+    ports:
+      - "8085:8085"
+    depends_on:
+      - discovery-server
+      - mysql-order
+    networks:
+      - optiroute-net
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-order:3306/optiroute_order_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=rootpassword
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.MySQLDialect
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+
+  # -------------------
+  # Frontend
+  # -------------------
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "3001:80"
+    depends_on:
+      - api-gateway
+    networks:
+      - optiroute-net
+
+networks:
+  optiroute-net:
+    driver: bridge
