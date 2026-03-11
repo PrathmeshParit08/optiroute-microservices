@@ -23,24 +23,18 @@ import { SidebarProvider, useSidebar } from './context/SidebarContext';
 function AppContent() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { toggleSidebar } = useSidebar(); // Access sidebar toggle
-  // Show menu button on dashboard pages
   const dashboardRoutes = ['/search', '/profile', '/bookings', '/admin/dashboard'];
   const showMenuButton = dashboardRoutes.includes(location.pathname);
 
-  // Show logout button on dashboard pages + payment page
   const showLogout = showMenuButton || location.pathname === '/payment';
 
   const [showConfirmModal, setShowConfirmModal] = useState(false);
 
-  // Navigation Guard - Prevent Back Button
   useEffect(() => {
     if (showLogout) {
-      // Push history state so the user has something to "back" from, which we can intercept
       window.history.pushState(null, document.title, window.location.href);
 
       const handlePopState = (event) => {
-        // Prevent default back action by pushing state again
         window.history.pushState(null, document.title, window.location.href);
         setShowConfirmModal(true);
       };

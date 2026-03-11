@@ -6,5 +6,4 @@ import lombok.Data;
 public class UpdateProfileRequest {
     private String username;
     private String mobileNumber;
-    // Excluding password logic from user-service
 }

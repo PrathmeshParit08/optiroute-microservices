@@ -7,8 +7,6 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class TokenBlacklistService {
 
-    // Simple in-memory blacklist since redis is out of scope for the auth service
-    // setup
     private final ConcurrentHashMap<String, Long> blacklist = new ConcurrentHashMap<>();
 
     public void blacklistToken(String token, long durationInMillis) {

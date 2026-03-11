@@ -17,15 +17,11 @@ const Contact = () => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        // Here you would typically send the data to a backend
         console.log('Contact form submitted:', formData);
         setPopup({ message: 'Message sent successfully! We will get back to you soon.', type: 'success' });
 
-        // Clear form
         setFormData({ name: '', email: '', message: '' });
 
-        // Optional: Redirect back after delay
-        // setTimeout(() => navigate('/login'), 3000);
     };
 
     return (

@@ -30,14 +30,11 @@ const Register = () => {
     const validate = () => {
         const { email, mobileNumber, password } = formData;
 
-        // Email Validation
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(email)) return "Invalid email format";
 
-        // Mobile Number Validation
         if (!/^\d{10}$/.test(mobileNumber)) return "Mobile number must be 10 digits";
 
-        // Password Validation (Alphanumeric)
         const passwordRegex = /^(?=.*[a-zA-Z])(?=.*[0-9])[a-zA-Z0-9]+$/;
         if (!passwordRegex.test(password)) return "Password must be alphanumeric";
 

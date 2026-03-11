@@ -147,7 +147,6 @@ public class RouteService {
                 .orElseThrow(() -> new RuntimeException("Route not found: " + id));
     }
 
-    // Admin methods moved from AdminService
     public List<DirectRoute> getAllRoutes() {
         return directRouteRepository.findAll();
     }

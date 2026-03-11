@@ -20,7 +20,6 @@ public class AdminUserController {
     private String getUsernameFromHeader(HttpServletRequest request) {
         String username = request.getHeader("X-Username");
         if (username == null) {
-            // fallback
             throw new RuntimeException("Missing X-Username header from API Gateway");
         }
         return username;

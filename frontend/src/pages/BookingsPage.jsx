@@ -43,12 +43,9 @@ const BookingsPage = () => {
     const getBookingStatus = (booking) => {
         if (booking.status === 'CANCELLED') return 'CANCELLED';
 
-        // Date comparison: Check if journey date is in the past
         const journeyDate = new Date(booking.journeyDate);
         const today = new Date();
-        today.setHours(0, 0, 0, 0); // Start of today
 
-        // If journey date is before today, it's completed
         if (journeyDate < today) return 'COMPLETED';
 
         return 'UPCOMING';

@@ -15,7 +15,6 @@ const LoginPage = () => {
             const response = await api.post('/auth/login', { username, password });
             localStorage.setItem('token', response.data.token);
             const role = response.data.role;
-            localStorage.setItem('role', role); // Optional: store role if needed
 
             showPopup("Login successful", 'success');
 
@@ -31,7 +30,6 @@ const LoginPage = () => {
                 ? err.response.data
                 : err.response?.data?.message || "Invalid credentials";
 
-            // Remove "Error: " prefix if present for a cleaner UI
             if (errorMsg.startsWith("Error: ")) {
                 errorMsg = errorMsg.replace("Error: ", "");
             }

@@ -12,16 +12,13 @@ const AdminDashboard = () => {
     const [loading, setLoading] = useState(false);
     const [popup, setPopup] = useState({ message: '', type: '' });
 
-    // Pagination State
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 15;
 
-    // Reset pagination when tab changes
     useEffect(() => {
         setCurrentPage(1);
     }, [activeTab]);
 
-    // Confirm Modal State
     const [confirmModal, setConfirmModal] = useState({
         isOpen: false,
         title: '',
@@ -30,7 +27,6 @@ const AdminDashboard = () => {
         isDanger: false
     });
 
-    // New Route Form State
     const [newRoute, setNewRoute] = useState({
         fromLocation: { name: '' },
         toLocation: { name: '' },
@@ -54,10 +50,7 @@ const AdminDashboard = () => {
                 const res = await api.get('/admin/users');
                 setUsers(res.data);
             } else {
-                // Fetch routes. For "Routes Today", we could filter here or filtering on backend.
-                // Assuming backend returns all, we can filter or just show all for now.
                 const res = await api.get('/admin/routes');
-                // Sort by ID descending so newest routes appear first
                 const sortedRoutes = res.data.sort((a, b) => (b.id || 0) - (a.id || 0));
                 setRoutes(sortedRoutes);
             }
@@ -132,7 +125,6 @@ const AdminDashboard = () => {
             await api.post('/admin/routes', routePayload);
 
             await fetchData();
-            setCurrentPage(1); // Reset to first page to see the new route (since it's sorted by ID DESC)
 
             setPopup({ message: "Route added successfully", type: 'success' });
 
@@ -156,7 +148,6 @@ const AdminDashboard = () => {
         if (!operator) return;
         try {
             await api.put(`/admin/routes/${id}/operator`, { operator });
-            fetchData(); // Refresh
             setPopup({ message: "Operator assigned", type: 'success' });
         } catch (err) {
             setPopup({ message: "Failed to assign operator", type: 'error' });

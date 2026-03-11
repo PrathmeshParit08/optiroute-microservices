@@ -20,7 +20,6 @@ public class UserService {
     @Autowired
     private AdminRepository adminRepository;
 
-    // Optional: Creates profile if doesn't exist (sync from auth-service)
     public void createProfileIfNotExist(String username, String email, String mobileNumber) {
         if (userRepository.findByEmail(email).isEmpty()) {
             User user = new User();
@@ -34,8 +33,6 @@ public class UserService {
     public UserProfileDto getUserProfile(String email) {
         User user = userRepository.findByEmail(email).orElse(null);
         if (user == null) {
-            // Because Auth-Service manages creation, User Service might be empty.
-            // Ideally we Feign to Auth-Service, but we return a default or error for now.
             throw new RuntimeException("Error: User profile not initialized in user-service!");
         }
         return new UserProfileDto(user.getUsername(), user.getEmail(), user.getMobileNumber());
@@ -68,7 +65,6 @@ public class UserService {
         userRepository.delete(user);
     }
 
-    // Admin methods
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }

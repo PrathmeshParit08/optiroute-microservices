@@ -15,28 +15,10 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    // Since we don't have SecurityContextHolder populated by a gateway filter
-    // automatically in the service,
-    // we can either pass the email via an HTTP header from the API Gateway,
-    // or decode the JWT here.
-    // In a stateless microservice architecture with API Gateway, the gateway
-    // usually passes X-User-Email.
-    // For simplicity, we assume the frontend passes the email in a query param or
-    // request header,
-    // OR we will extract it from the JWT directly if passed.
-    // Let's assume API gateway passes 'X-Auth-User-Email' in headers, or we just
-    // take it as param.
-    // Given the monolith relied on SecurityContext, we'll extract it from the Auth
-    // header JWT.
 
     private String getEmailFromHeader(HttpServletRequest request) {
-        // Mock method to represent getting the authenticated user's email.
-        // Needs a real JWT decoding if used directly, or Gateway enrichment.
-        // For the sake of matching the monolith's flow, we'll pretend gateway passes
-        // X-Email.
         String email = request.getHeader("X-Email");
         if (email == null) {
-            // fallback for missing header if gateway isn't doing it yet.
             throw new RuntimeException("Missing X-Email header from API Gateway");
         }
         return email;

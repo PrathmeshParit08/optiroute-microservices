@@ -36,11 +36,6 @@ public class RouteController {
     @GetMapping("/{id}")
     public ResponseEntity<?> getRouteById(@PathVariable Long id) {
         try {
-            // Re-use admin functionality or standard find
-            // Wait, we need routeRepository here. We will just use
-            // routeService.getAllRoutes() and filter for now
-            // or we add getRouteById to RouteService.
-            // We'll add getRouteById to RouteService first.
             return ResponseEntity.ok(routeService.getRouteById(id));
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Error: " + e.getMessage());

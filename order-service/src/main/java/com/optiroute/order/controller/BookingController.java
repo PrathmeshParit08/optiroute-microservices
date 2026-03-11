@@ -17,11 +17,9 @@ public class BookingController {
     @Autowired
     private BookingService bookingService;
 
-    // Helper to get email from Gateway Header
     private String getCurrentUserEmail(HttpServletRequest request) {
         String email = request.getHeader("X-Email");
         if (email == null) {
-            // fallback generic error
             throw new RuntimeException("Missing X-Email header from API Gateway");
         }
         return email;
